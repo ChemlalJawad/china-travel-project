@@ -1,0 +1,638 @@
+/* Tokyo Food Map Styles */
+.tk-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--tk-bg);
+  color: var(--tk-text);
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Header */
+.tk-header {
+  background: var(--tk-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+  z-index: 100;
+}
+
+.tk-logo {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, var(--tk-accent), var(--tk-accent2));
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: var(--tk-glow);
+}
+
+.tk-header-info {
+  flex: 1;
+}
+
+.tk-header-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tk-header-title span {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 14px;
+  color: var(--tk-text3);
+}
+
+.tk-header-sub {
+  font-size: 12px;
+  color: var(--tk-text3);
+  margin-top: 2px;
+}
+
+.tk-spot-counter {
+  background: linear-gradient(135deg, var(--tk-accent), var(--tk-accent2));
+  padding: 8px 16px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--tk-glow);
+}
+
+/* Nav Tabs */
+.tk-nav-tabs {
+  display: flex;
+  background: var(--tk-surface);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.tk-nav-tab {
+  flex: 1;
+  padding: 14px 8px;
+  background: none;
+  border: none;
+  color: var(--tk-text3);
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.tk-nav-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%) scaleX(0);
+  width: 32px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--tk-accent), var(--tk-accent2));
+  border-radius: 3px 3px 0 0;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tk-nav-tab.active {
+  color: var(--tk-text);
+}
+
+.tk-nav-tab.active::after {
+  transform: translateX(-50%) scaleX(1);
+}
+
+.tk-icon {
+  font-size: 20px;
+  transition: transform 0.3s;
+}
+
+.tk-nav-tab.active .tk-icon {
+  transform: scale(1.15);
+}
+
+/* Pages */
+.tk-page {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  animation: tkFadeIn 0.4s ease;
+}
+
+.tk-page.active {
+  display: flex;
+}
+
+@keyframes tkFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Filter Bar */
+.tk-filter-bar {
+  padding: 12px 16px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: linear-gradient(180deg, var(--tk-surface) 0%, transparent 100%);
+  position: relative;
+  z-index: 10;
+}
+
+.tk-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.tk-filter-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 24px;
+  border: 1.5px solid var(--tk-surface3);
+  background: var(--tk-surface2);
+  color: var(--tk-text2);
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s;
+}
+
+.tk-filter-chip:hover {
+  border-color: var(--tk-text3);
+}
+
+.tk-filter-chip.active {
+  background: var(--tk-accent);
+  border-color: var(--tk-accent);
+  color: white;
+}
+
+.tk-filter-chip.f-halal.active { background: var(--tk-halal); border-color: var(--tk-halal); }
+.tk-filter-chip.f-japonais.active { background: var(--tk-japonais); border-color: var(--tk-japonais); }
+.tk-filter-chip.f-dessert.active { background: var(--tk-dessert); border-color: var(--tk-dessert); }
+.tk-filter-chip.f-cafe.active { background: var(--tk-cafe); border-color: var(--tk-cafe); }
+.tk-filter-chip.f-kissaten.active { background: var(--tk-kissaten); border-color: var(--tk-kissaten); }
+.tk-filter-chip.f-vegan.active { background: var(--tk-vegan); border-color: var(--tk-vegan); }
+.tk-filter-chip.f-street.active { background: var(--tk-street); border-color: var(--tk-street); }
+
+.tk-count {
+  background: rgba(255,255,255,0.15);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+}
+
+/* Map */
+.tk-map-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.tk-map-container {
+  width: 100%;
+  height: 100%;
+}
+
+.tk-map-container canvas {
+  display: block;
+}
+
+.tk-map-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tk-map-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--tk-glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.tk-map-btn:hover {
+  background: var(--tk-surface2);
+}
+
+/* Tooltip */
+.tk-tooltip {
+  position: absolute;
+  background: var(--tk-surface);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--tk-radius);
+  padding: 16px;
+  width: 260px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: all 0.2s ease;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.tk-tooltip.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.tk-tt-header {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.tk-tt-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.tk-tt-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.tk-tt-cuisine {
+  font-size: 12px;
+  color: var(--tk-text3);
+  margin-top: 2px;
+}
+
+.tk-tt-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.tk-tt-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.tk-tt-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  transition: opacity 0.2s;
+}
+
+.tk-tt-btn:hover {
+  opacity: 0.8;
+}
+
+.tk-tt-btn-primary {
+  background: linear-gradient(135deg, var(--tk-accent), var(--tk-accent2));
+  color: white;
+}
+
+.tk-tt-btn-secondary {
+  background: var(--tk-surface3);
+  color: var(--tk-text);
+}
+
+/* List Page */
+.tk-search-bar {
+  padding: 16px;
+  background: var(--tk-surface);
+}
+
+.tk-search-input-wrapper {
+  position: relative;
+}
+
+.tk-search-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--tk-surface2);
+  border: 1px solid var(--tk-surface3);
+  border-radius: 12px;
+  color: var(--tk-text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.tk-search-input:focus {
+  border-color: var(--tk-accent);
+}
+
+.tk-search-input::placeholder {
+  color: var(--tk-text3);
+}
+
+.tk-category-pills {
+  padding: 0 16px 12px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tk-category-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.tk-cat-pill {
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: var(--tk-surface2);
+  border: 1px solid var(--tk-surface3);
+  color: var(--tk-text2);
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.tk-cat-pill.active {
+  background: var(--tk-accent);
+  border-color: var(--tk-accent);
+  color: white;
+}
+
+.tk-list-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 16px;
+}
+
+.tk-list-section {
+  font-size: 12px;
+  color: var(--tk-text3);
+  padding: 16px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.tk-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--tk-surface2);
+  border-radius: var(--tk-radius-sm);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.tk-list-item:hover {
+  background: var(--tk-surface3);
+}
+
+.tk-item-marker {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tk-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-item-name {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tk-item-cuisine {
+  font-size: 12px;
+  color: var(--tk-text3);
+}
+
+.tk-item-action {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--tk-surface3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 16px;
+  transition: background 0.2s;
+}
+
+.tk-item-action:hover {
+  background: var(--tk-accent);
+}
+
+.tk-list-count {
+  text-align: center;
+  font-size: 12px;
+  color: var(--tk-text3);
+  padding: 16px 0;
+}
+
+/* Stats Page */
+.tk-stats-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.tk-stats-hero {
+  text-align: center;
+  padding: 32px 0;
+}
+
+.tk-stats-hero-num {
+  font-size: 72px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--tk-accent), var(--tk-accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+.tk-stats-hero-label {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: var(--tk-text3);
+  margin-top: 8px;
+}
+
+.tk-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.tk-stat-card {
+  background: var(--tk-surface2);
+  border-radius: var(--tk-radius);
+  padding: 20px;
+  text-align: center;
+}
+
+.tk-stat-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.tk-stat-num {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.tk-stat-label {
+  font-size: 11px;
+  color: var(--tk-text3);
+  margin-top: 4px;
+}
+
+.tk-chart-card {
+  background: var(--tk-surface2);
+  border-radius: var(--tk-radius);
+  padding: 20px;
+}
+
+.tk-chart-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.tk-bar-item {
+  margin-bottom: 12px;
+}
+
+.tk-bar-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.tk-bar-label {
+  color: var(--tk-text2);
+}
+
+.tk-bar-value {
+  color: var(--tk-text3);
+}
+
+.tk-bar-track {
+  height: 8px;
+  background: var(--tk-surface3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.tk-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--tk-accent), var(--tk-accent2));
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+/* Tips Page */
+.tk-tips-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tk-tip-card {
+  background: var(--tk-surface2);
+  border-radius: var(--tk-radius);
+  padding: 20px;
+}
+
+.tk-tip-card.halal {
+  border-left: 3px solid var(--tk-halal);
+}
+
+.tk-tip-card.blue {
+  border-left: 3px solid var(--tk-cafe);
+}
+
+.tk-tip-card.kissaten {
+  border-left: 3px solid var(--tk-kissaten);
+}
+
+.tk-tip-card.vegan {
+  border-left: 3px solid var(--tk-vegan);
+}
+
+.tk-tip-emoji {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.tk-tip-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.tk-tip-body {
+  font-size: 13px;
+  color: var(--tk-text2);
+  line-height: 1.6;
+}
+
+.tk-tip-body strong {
+  color: var(--tk-text);
+}
+
+.tk-tip-body em {
+  color: var(--tk-accent);
+  font-style: normal;
+}
