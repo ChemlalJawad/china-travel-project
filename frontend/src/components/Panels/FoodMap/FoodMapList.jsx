@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { getSpotColor } from '../../../data/spotsConfig';
 
-export default function FoodMapList({ country, config, spots, customSpots, onJumpToPoint, onDeleteSpot }) {
+export default function FoodMapList({ country, config, spots, onJumpToPoint, onDeleteSpot }) {
   const [category, setCategory] = useState('all');
   const [city, setCity] = useState('all');
   const [search, setSearch] = useState('');
@@ -27,13 +27,7 @@ export default function FoodMapList({ country, config, spots, customSpots, onJum
     return groups;
   }, [filteredSpots]);
 
-  // Find index in customSpots for delete functionality
-  const getCustomIndex = (spot) => {
-    if (!spot.isCustom) return -1;
-    return customSpots.findIndex(s =>
-      s.name === spot.name && s.lat === spot.lat && s.lng === spot.lng
-    );
-  };
+  const customCount = spots.filter(s => s.isCustom).length;
 
   return (
     <>
@@ -46,13 +40,10 @@ export default function FoodMapList({ country, config, spots, customSpots, onJum
           onChange={(e) => setSearch(e.target.value)}
         />
         {search && (
-          <button className="fm-search-clear" onClick={() => setSearch('')}>
-            ×
-          </button>
+          <button className="fm-search-clear" onClick={() => setSearch('')}>×</button>
         )}
       </div>
 
-      {/* Filtre par ville */}
       <div className="fm-list-filters">
         {config.cityFilters.map(f => (
           <button
@@ -65,7 +56,6 @@ export default function FoodMapList({ country, config, spots, customSpots, onJum
         ))}
       </div>
 
-      {/* Filtre par categorie */}
       <div className="fm-list-filters">
         {config.filters.slice(0, 6).map(f => (
           <button
@@ -84,59 +74,54 @@ export default function FoodMapList({ country, config, spots, customSpots, onJum
             <div className="fm-list-section">
               {config.cityNames?.[cityKey] || cityKey} ({citySpots.length})
             </div>
-            {citySpots.map((p, i) => {
-              const customIdx = getCustomIndex(p);
-              return (
+            {citySpots.map((p) => (
+              <div
+                key={p.id ?? `${p.lat}-${p.lng}`}
+                className={`fm-list-item ${p.isCustom ? 'custom' : ''}`}
+                onClick={() => onJumpToPoint(p.lat, p.lng)}
+              >
                 <div
-                  key={i}
-                  className={`fm-list-item ${p.isCustom ? 'custom' : ''}`}
-                  onClick={() => onJumpToPoint(p.lat, p.lng)}
-                >
-                  <div
-                    className="fm-item-marker"
-                    style={{ background: getSpotColor(country, p.folder) }}
-                  />
-                  <div className="fm-item-info">
-                    <div className="fm-item-name">
-                      {p.name}
-                      {p.isCustom && <span className="fm-item-custom-tag">perso</span>}
-                    </div>
-                    {p.cuisine && (
-                      <div className="fm-item-cuisine">{p.cuisine}</div>
-                    )}
+                  className="fm-item-marker"
+                  style={{ background: getSpotColor(country, p.folder) }}
+                />
+                <div className="fm-item-info">
+                  <div className="fm-item-name">
+                    {p.name}
+                    {p.isCustom && <span className="fm-item-custom-tag">perso</span>}
                   </div>
-                  <div className="fm-item-actions">
-                    <a
-                      className="fm-item-action"
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      📍
-                    </a>
-                    {p.isCustom && customIdx !== -1 && (
-                      <button
-                        className="fm-item-delete"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (confirm('Supprimer ce lieu ?')) {
-                            onDeleteSpot(customIdx);
-                          }
-                        }}
-                      >
-                        🗑️
-                      </button>
-                    )}
-                  </div>
+                  {p.cuisine && (
+                    <div className="fm-item-cuisine">{p.cuisine}</div>
+                  )}
                 </div>
-              );
-            })}
+                <div className="fm-item-actions">
+                  <a
+                    className="fm-item-action"
+                    href={p.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    📍
+                  </a>
+                  {p.isCustom && p.id && (
+                    <button
+                      className="fm-item-delete"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (confirm('Supprimer ce lieu ?')) onDeleteSpot(p.id);
+                      }}
+                    >
+                      🗑️
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         ))}
         <div className="fm-list-count">
-          {filteredSpots.length} adresses trouvees
-          {customSpots.length > 0 && ` (dont ${customSpots.length} perso)`}
+          {filteredSpots.length} adresses trouvées
+          {customCount > 0 && ` (dont ${customCount} perso)`}
         </div>
       </div>
     </>

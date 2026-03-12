@@ -6,8 +6,8 @@ import { mkdirSync, existsSync } from 'fs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const dataDir = join(__dirname, '../../data');
-const dbPath = join(dataDir, 'travel.db');
+const dataDir = process.env.DB_PATH ? dirname(process.env.DB_PATH) : join(__dirname, '../../data');
+const dbPath = process.env.DB_PATH || join(dataDir, 'travel.db');
 
 // Create data directory if it doesn't exist
 if (!existsSync(dataDir)) {

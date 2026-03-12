@@ -121,6 +121,7 @@ export default function AddSpotModal({ isOpen, onClose, onAddSpot, onAddMultiple
   const [parsedSpots, setParsedSpots] = useState([]);
   const [error, setError] = useState('');
   const [step, setStep] = useState(1);
+  const [saving, setSaving] = useState(false);
 
   const config = countryConfig[country];
 
@@ -158,23 +159,11 @@ export default function AddSpotModal({ isOpen, onClose, onAddSpot, onAddMultiple
     }
   };
 
-  const handleSingleSubmit = () => {
-    if (!name.trim()) {
-      setError('Le nom est requis');
-      return;
-    }
-    if (!city) {
-      setError('Selectionne une ville');
-      return;
-    }
-    if (!folder) {
-      setError('Selectionne une categorie');
-      return;
-    }
-    if (!coords) {
-      setError('Coordonnees manquantes');
-      return;
-    }
+  const handleSingleSubmit = async () => {
+    if (!name.trim()) { setError('Le nom est requis'); return; }
+    if (!city) { setError('Selectionne une ville'); return; }
+    if (!folder) { setError('Selectionne une categorie'); return; }
+    if (!coords) { setError('Coordonnees manquantes'); return; }
 
     const newSpot = {
       name: name.trim(),
@@ -185,24 +174,22 @@ export default function AddSpotModal({ isOpen, onClose, onAddSpot, onAddMultiple
       city
     };
 
-    onAddSpot(country, newSpot);
-    handleReset();
-    onClose();
+    setSaving(true);
+    try {
+      await onAddSpot(country, newSpot);
+      handleReset();
+      onClose();
+    } catch {
+      setError('Erreur lors de la sauvegarde');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleBatchSubmit = () => {
-    if (!city) {
-      setError('Selectionne une ville');
-      return;
-    }
-    if (!folder) {
-      setError('Selectionne une categorie');
-      return;
-    }
-    if (parsedSpots.length === 0) {
-      setError('Aucun lieu a ajouter');
-      return;
-    }
+  const handleBatchSubmit = async () => {
+    if (!city) { setError('Selectionne une ville'); return; }
+    if (!folder) { setError('Selectionne une categorie'); return; }
+    if (parsedSpots.length === 0) { setError('Aucun lieu a ajouter'); return; }
 
     const newSpots = parsedSpots.map(spot => ({
       name: spot.name || 'Sans nom',
@@ -213,9 +200,16 @@ export default function AddSpotModal({ isOpen, onClose, onAddSpot, onAddMultiple
       city
     }));
 
-    onAddMultipleSpots(country, newSpots);
-    handleReset();
-    onClose();
+    setSaving(true);
+    try {
+      await onAddMultipleSpots(country, newSpots);
+      handleReset();
+      onClose();
+    } catch {
+      setError('Erreur lors de la sauvegarde');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleReset = () => {
@@ -474,9 +468,9 @@ export default function AddSpotModal({ isOpen, onClose, onAddSpot, onAddMultiple
           <button
             className="fm-btn fm-btn-primary"
             onClick={mode === 'single' ? handleSingleSubmit : handleBatchSubmit}
-            disabled={step < 2}
+            disabled={step < 2 || saving}
           >
-            {mode === 'single' ? 'Ajouter' : `Ajouter ${parsedSpots.length} lieu(x)`}
+            {saving ? 'Sauvegarde...' : mode === 'single' ? 'Ajouter' : `Ajouter ${parsedSpots.length} lieu(x)`}
           </button>
         </div>
       </div>

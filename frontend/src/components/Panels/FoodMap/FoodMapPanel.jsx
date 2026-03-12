@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import '../../../styles/foodmap.css';
 import { countryConfig } from '../../../data/spotsConfig';
+import { spotsApi } from '../../../services/api';
 import FoodMapPage from './FoodMapPage';
 import FoodMapList from './FoodMapList';
 import AddSpotModal from './AddSpotModal';
@@ -10,37 +11,39 @@ const tabs = [
   { id: 'list', icon: '📋', label: 'Liste' },
 ];
 
-// Load custom spots from localStorage
-function loadCustomSpots() {
-  try {
-    const saved = localStorage.getItem('customSpots');
-    return saved ? JSON.parse(saved) : { china: [], japan: [] };
-  } catch {
-    return { china: [], japan: [] };
-  }
-}
-
-// Save custom spots to localStorage
-function saveCustomSpots(spots) {
-  localStorage.setItem('customSpots', JSON.stringify(spots));
-}
-
 export default function FoodMapPanel({ isActive }) {
   const [country, setCountry] = useState('china');
   const [activePage, setActivePage] = useState('map');
   const [folderFilter, setFolderFilter] = useState('all');
   const [cityFilter, setCityFilter] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
-  const [customSpots, setCustomSpots] = useState(loadCustomSpots);
+  const [apiSpots, setApiSpots] = useState({ china: [], japan: [] });
+  const [loading, setLoading] = useState(false);
   const [jumpTarget, setJumpTarget] = useState(null);
 
-  // Get config with merged spots (original + custom)
+  // Charge les spots depuis l'API à chaque changement de pays
+  const loadSpots = useCallback(async (c) => {
+    setLoading(true);
+    try {
+      const spots = await spotsApi.list(c);
+      setApiSpots(prev => ({ ...prev, [c]: spots }));
+    } catch (e) {
+      console.error('Erreur chargement spots:', e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSpots(country);
+  }, [country, loadSpots]);
+
+  // Config avec spots venant de l'API (remplace les données statiques)
   const config = useMemo(() => {
     const baseConfig = { ...countryConfig[country] };
-    const custom = customSpots[country] || [];
-    baseConfig.spots = [...baseConfig.spots, ...custom];
+    baseConfig.spots = apiSpots[country] || [];
     return baseConfig;
-  }, [country, customSpots]);
+  }, [country, apiSpots]);
 
   const allSpots = config.spots;
 
@@ -64,41 +67,29 @@ export default function FoodMapPanel({ isActive }) {
     setActivePage('map');
   };
 
-  const handleAddSpot = (spotCountry, newSpot) => {
-    setCustomSpots(prev => {
-      const updated = {
-        ...prev,
-        [spotCountry]: [...(prev[spotCountry] || []), { ...newSpot, isCustom: true }]
-      };
-      saveCustomSpots(updated);
-      return updated;
-    });
+  // Ajouter un spot → POST API → rechargement
+  const handleAddSpot = async (spotCountry, newSpot) => {
+    await spotsApi.create({ ...newSpot, country: spotCountry });
+    await loadSpots(spotCountry);
   };
 
-  const handleAddMultipleSpots = (spotCountry, newSpots) => {
-    setCustomSpots(prev => {
-      const spotsWithFlag = newSpots.map(s => ({ ...s, isCustom: true }));
-      const updated = {
-        ...prev,
-        [spotCountry]: [...(prev[spotCountry] || []), ...spotsWithFlag]
-      };
-      saveCustomSpots(updated);
-      return updated;
-    });
+  // Ajouter plusieurs spots → batch POST → rechargement
+  const handleAddMultipleSpots = async (spotCountry, newSpots) => {
+    const spotsWithCountry = newSpots.map(s => ({ ...s, country: spotCountry }));
+    await spotsApi.createMany(spotsWithCountry);
+    await loadSpots(spotCountry);
   };
 
-  const handleDeleteCustomSpot = (spotCountry, spotIndex) => {
-    setCustomSpots(prev => {
-      const countrySpots = [...(prev[spotCountry] || [])];
-      countrySpots.splice(spotIndex, 1);
-      const updated = { ...prev, [spotCountry]: countrySpots };
-      saveCustomSpots(updated);
-      return updated;
-    });
+  // Supprimer un spot par ID → DELETE API
+  const handleDeleteSpot = async (spotId) => {
+    await spotsApi.remove(spotId);
+    setApiSpots(prev => ({
+      ...prev,
+      [country]: prev[country].filter(s => s.id !== spotId),
+    }));
   };
 
-  // Count custom spots
-  const customCount = (customSpots[country] || []).length;
+  const customCount = (apiSpots[country] || []).filter(s => s.isCustom).length;
 
   return (
     <div className="fm-container">
@@ -129,13 +120,13 @@ export default function FoodMapPanel({ isActive }) {
             <span>+</span>
           </button>
           <div className="fm-spot-counter">
-            <span>{filteredSpots.length}</span>
+            <span>{loading ? '…' : filteredSpots.length}</span>
             <span>spots</span>
           </div>
         </div>
       </header>
 
-      {/* Sub header avec titre */}
+      {/* Sub header */}
       <div className="fm-subheader">
         <div className="fm-title">
           {config.char} <span>{config.name} Food Map</span>
@@ -180,9 +171,8 @@ export default function FoodMapPanel({ isActive }) {
           country={country}
           config={config}
           spots={allSpots}
-          customSpots={customSpots[country] || []}
           onJumpToPoint={handleJumpToPoint}
-          onDeleteSpot={(idx) => handleDeleteCustomSpot(country, idx)}
+          onDeleteSpot={handleDeleteSpot}
         />
       </div>
 
