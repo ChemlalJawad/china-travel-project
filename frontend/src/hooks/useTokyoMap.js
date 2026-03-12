@@ -1,6 +1,7 @@
 import { useRef, useCallback, useEffect } from 'react';
 
-const TILE_URL = (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+// OpenStreetMap France - labels en français
+const TILE_URL = (z, x, y) => `https://a.tile.openstreetmap.fr/osmfr/${z}/${x}/${y}.png`;
 
 export function useTokyoMap(canvasRef, containerRef, filteredPoints, onPointClick) {
   const stateRef = useRef({
